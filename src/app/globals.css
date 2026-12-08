@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+/*
+ * Tonsor design tokens: smoky black, olive drab, bone and floral white (2026-12-05, the user's palette),
+ * dark, the same look as the landing page (public/home.html). Token names are kept from the light theme:
+ *   ivory = the page ground (smoky black #11120D)   paper = a card   sand = a quieter panel
+ *   ink   = the main text (floral white #FFFBF4)    ink-muted, charcoal = quieter text
+ *   brass = bone (#D8CFBC, accents, eyebrows)       action = the bone main button
+ *   olive = olive drab (#565449) for borders, chips and quiet fills, never for text on black (2.5:1)
+ *   deep / cream = fixed dark and light that never change, for text on bone and light charts.
+ * An element with bg-ink is an inverse surface (the header, the footer, dark panels): inside it the
+ * names take their light-theme meaning again (see .bg-ink below), so bg-ink + text-ivory stays dark.
+ *
+ * Contrast on #11120D (WCAG AA needs 4.5:1): ink 18.2:1 · ink-muted 8.9:1 · bone 12.2:1 · deep on bone 12.2:1
+ */
+@theme {
+  --color-deep: #0b0c08;
+  --color-cream: #fffbf4;
+  --color-olive: #565449;
+  --color-bone: #d8cfbc;
+
+  --color-action: #d8cfbc;
+  --color-action-deep: #e9e2d2;
+  --color-action-soft: #2b2a22;
+
+  --color-brass: #d8cfbc;
+  --color-brass-light: #d8cfbc;
+  --color-brass-soft: #2e2c24;
+
+  --color-ivory: #11120d;
+  --color-paper: #1a1b15;
+  --color-sand: #24251e;
+  --color-sage-soft: #2a2b23;
+
+  --color-ink: #fffbf4;
+  --color-charcoal: #e6e0d2;
+  --color-ink-muted: #b8b2a3;
+  --color-line: #2c2d25;
+  --color-line-strong: #565449;
+
+  --color-ok: #9fd3a8;
+  --color-ok-soft: #1c2a1e;
+  --color-danger: #f29a8b;
+  --color-danger-soft: #2e1d19;
+  --color-warn: #e3c177;
+  --color-warn-soft: #2e2817;
+
+  --font-sans: var(--font-text-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), ui-serif, Georgia, serif;
+  --font-mono: var(--font-mono-face), ui-monospace, monospace;
+
+  --radius-card: 20px;
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 16px -8px rgb(0 0 0 / 0.12);
+  --shadow-lift: 0 1px 2px rgb(0 0 0 / 0.07), 0 24px 48px -24px rgb(0 0 0 / 0.34);
+
+  --animate-rise: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+  
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: 6rem;
+  }
+  
+  body {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  
+  /* Display type: Cormorant Garamond, a high-contrast serif. Medium weight, near-zero tracking, set large. */
+  h1,
+  h2,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.012em;
+    /* Cormorant's default figures are old-style (0 reads as "o", 1 as "I"): use lining, tabular-ready figures. */
+    font-variant-numeric: lining-nums;
+  }
+  
+  p {
+    text-wrap: pretty;
+  }
+  
+  ::selection {
+    background: var(--color-brass);
+    color: var(--color-deep);
+  }
+  
+  :focus-visible {
+    outline: 2px solid var(--color-brass);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  
+  button,
+  a,
+  summary,
+  label[for] {
+    touch-action: manipulation;
+  }
+  
+  select {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+  
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page frame: one 1280px column, the same edges as the header and the footer. */
+.page {
+  margin-inline: auto;
+  width: min(100% - 48px, 1280px);
+  padding-block: 56px 96px;
+}
+/* Narrower reading columns keep the frame's left edge (aligned under the logo) and end early on the right. */
+.page-3xl,
+.page-4xl,
+.page-5xl {
+  margin-left: max(24px, calc((100% - 1280px) / 2));
+  margin-right: auto;
+}
+.page-3xl { width: min(100% - 48px, 768px); }
+.page-4xl { width: min(100% - 48px, 896px); }
+.page-5xl { width: min(100% - 48px, 1024px); }
+@media (max-width: 639px) {
+  .page,
+  .page-3xl,
+  .page-4xl,
+  .page-5xl {
+    width: calc(100% - 40px);
+    margin-left: 20px;
+    padding-block: 32px 72px;
+  }
+}
+
+/* A small rule in brass before an eyebrow label. */
+.eyebrow-rule::before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 1px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: currentColor;
+}
+
+/* A linked card lifts 2px. */
+.lift {
+  transition: transform 200ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 200ms ease, border-color 200ms ease;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+  border-color: var(--color-line-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .lift:hover {
+    transform: none;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+/* An inverse surface: an element drawn bg-ink (the header, the footer, a dark panel) is the darkest
+   emerald, and inside it the token names mean what they meant in the light theme, so text-ivory is
+   light, a bg-ivory chip is light with ink (dark) text and a nested card is paper-light. */
+.bg-ink {
+  --color-ink: #0b0c08;
+  --color-ivory: #fffbf4;
+  --color-paper: #fffbf4;
+  --color-sand: #ece6d9;
+  --color-charcoal: #2a2a22;
+  --color-ink-muted: #4a4840;
+  --color-line: #e2dbcc;
+  --color-line-strong: #c9c0ad;
+  --color-brass: #565449;
+  --color-brass-soft: #ece6d9;
+  --color-ok: #2f6b3a;
+  --color-ok-soft: #e3efe5;
+  --color-danger: #a33a2c;
+  --color-danger-soft: #f6e1dc;
+  --color-warn: #7a5a10;
+  --color-warn-soft: #f8ecd0;
+}
+
+/* Map pins (shop-map.tsx): bone dots, a pulse ring on open shops, enlarged when selected. */
+.tonsor-pin { background: none; border: 0; }
+.tonsor-pin__dot {
+  position: absolute; inset: 7px; border-radius: 9999px;
+  background: #d8cfbc; border: 2.5px solid #11120d;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.45);
+  transition: transform .18s ease, background-color .18s ease;
+}
+.tonsor-pin:hover .tonsor-pin__dot { transform: scale(1.18); }
+.tonsor-pin__dot.is-open::after {
+  content: ""; position: absolute; inset: -6px; border-radius: inherit;
+  border: 2px solid rgb(216 207 188 / 0.7); animation: pinpulse 2.4s ease-out infinite;
+}
+.tonsor-pin__dot.is-on { background: #fffbf4; transform: scale(1.35); border-color: #565449; }
+@keyframes pinpulse { from { transform: scale(.7); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+@keyframes mapcard { from { transform: translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tonsor-pin__dot.is-open::after { animation: none; } }
+.leaflet-container { font-family: var(--font-sans, inherit); background: #24251e; }
+.leaflet-tooltip { background: #11120d; color: #fffbf4; border: 1px solid #565449; border-radius: 8px; font-size: 12px; box-shadow: none; }
+.leaflet-tooltip-top::before { border-top-color: #565449; }
